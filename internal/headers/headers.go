@@ -63,6 +63,11 @@ func (h *Headers) Get(name string) (string, bool) {
 	return str, ok
 }
 
+func (h *Headers) Replace(name string, value string) {
+	name = strings.ToLower(name)
+	h.headers[name] = value
+}
+
 func (h *Headers) Set(name string, value string) {
 	name = strings.ToLower(name)
 
@@ -70,6 +75,12 @@ func (h *Headers) Set(name string, value string) {
 		h.headers[name] = fmt.Sprintf("%s,%s", v, value)
 	} else {
 		h.headers[name] = value
+	}
+}
+
+func (h *Headers) ForEach(f func(name, value string)) {
+	for name, value := range h.headers {
+		f(name, value)
 	}
 }
 
