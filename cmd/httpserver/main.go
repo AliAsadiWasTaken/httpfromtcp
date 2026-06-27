@@ -62,7 +62,7 @@ func main() {
 				h.Set("Trailer", "X-Content-Length")
 				w.WriteHeaders(*h)
 
-				fullbody := []byte{}
+				fullBody := []byte{}
 				for {
 					data := make([]byte, 32)
 					n, err := res.Body.Read(data)
@@ -70,16 +70,16 @@ func main() {
 						break
 					}
 
-					append(fullbody, data[:n]...)
+					fullBody = append(fullBody, data[:n]...)
 					w.WriteBody([]byte(fmt.Sprintf("%x\r\n", n)))
 					w.WriteBody(data[:n])
 					w.WriteBody([]byte("\r\n"))
 				}
 				w.WriteBody([]byte("0\r\n"))
 				tailers := headers.NewHeaders()
-				out := sha256.Sum256(fullbody)
+				out := sha256.Sum256(fullBody)
 				tailers.Set("X-Content-SHA256", toStr(out[:]))
-				tailers.Set("X-Content-Length", fmt.Sprintf("%d", len(fullbody)))
+				tailers.Set("X-Content-Length", fmt.Sprintf("%d", len(fullBody)))
 				w.WriteHeaders(*tailers)
 				return
 			}

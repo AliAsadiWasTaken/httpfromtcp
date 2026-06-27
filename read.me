@@ -1,0 +1,223 @@
+# TCP to HTTP
+
+A learning project that implements an HTTP/1.1 server directly on top of TCP using Go.
+
+This repository was built while following ThePrimeagen's **"From TCP to HTTP"** course. All code was written alongside the course as a hands-on exercise to better understand how HTTP works beneath Go's `net/http` package.
+
+Rather than relying on Go's built-in HTTP server, this project manually parses HTTP requests, manages headers, constructs responses, and serves clients over raw TCP connections.
+
+---
+
+## Features
+
+* HTTP/1.1 request parsing
+* Manual parsing of request lines and headers
+* Stateful request parser for streamed TCP data
+* Custom HTTP response writer
+* Lightweight TCP-based HTTP server
+* Concurrent connection handling
+* Static file serving
+* Chunked Transfer-Encoding support for responses
+* HTTP trailer headers
+* Proxy endpoint for `httpbin.org`
+* Unit tests for request parsing
+
+---
+
+## Project Structure
+
+```text
+cmd/
+├── httpserver/      # Custom HTTP server
+└── httplistener/    # Raw TCP listener for inspecting incoming requests
+
+internal/
+├── headers/         # HTTP header parsing and storage
+├── request/         # HTTP request parser
+├── response/        # HTTP response writer
+└── server/          # TCP server implementation
+```
+
+---
+
+## Requirements
+
+* Go 1.26+
+
+---
+
+## Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/aliasadiwastaken/tcptohttp.git
+cd tcptohttp
+```
+
+Install dependencies:
+
+```bash
+go mod download
+```
+
+---
+
+## Running the HTTP Server
+
+Start the server:
+
+```bash
+go run ./cmd/httpserver
+```
+
+The server listens on:
+
+```
+http://localhost:42069
+```
+
+---
+
+## Running the TCP Listener
+
+The TCP listener parses incoming HTTP requests and prints the parsed request line.
+
+Run it with:
+
+```bash
+go run ./cmd/httplistener
+```
+
+Then send a request using curl:
+
+```bash
+curl http://localhost:42069/
+```
+
+Example output:
+
+```text
+Request line:
+- Method: GET
+- Target: /
+- Version: 1.1
+```
+
+---
+
+## Available Endpoints
+
+### `/`
+
+Returns a simple HTML page with a `200 OK` response.
+
+---
+
+### `/yourproblem`
+
+Returns:
+
+```
+400 Bad Request
+```
+
+---
+
+### `/myproblem`
+
+Returns:
+
+```
+500 Internal Server Error
+```
+
+---
+
+### `/video`
+
+Serves a local MP4 file from:
+Requires you to download a video and put it in your assets directory, after that, you'll need to replace the file name with the {vim.mp4} in the path
+
+```
+assets/vim.mp4
+```
+
+---
+
+### `/httpbin/*`
+
+Proxies requests to:
+
+```
+https://httpbin.org/*
+```
+
+Responses are streamed back using **chunked transfer encoding**, and include trailer headers containing:
+
+* `X-Content-SHA256`
+* `X-Content-Length`
+
+---
+
+## How It Works
+
+Incoming TCP connections are accepted by the custom server implementation.
+
+Each connection is handled in its own goroutine, where the request is parsed using a state machine consisting of:
+
+* Request Line
+* Headers
+* Body
+* Done
+
+After parsing, the request is passed to a handler that constructs an HTTP response manually by writing:
+
+1. Status line
+2. Headers
+3. Response body
+
+No part of Go's `net/http` server is used for request parsing or response generation.
+
+---
+
+## Limitations
+
+Current limitations include:
+
+* Only HTTP/1.1 requests are supported.
+* Request bodies use `Content-Length`; chunked request bodies are not implemented.
+* Minimal routing and error handling.
+* Intended as a learning project rather than a production-ready server.
+
+---
+
+## Testing
+
+Run all tests with:
+
+```bash
+go test ./...
+```
+
+---
+
+## What I Learned
+
+Working through this project helped me better understand:
+
+* TCP sockets
+* HTTP/1.1 request and response format
+* Incremental parsing of streamed data
+* HTTP headers
+* Content-Length
+* Chunked Transfer-Encoding
+* Trailer headers
+* Concurrent connection handling with goroutines
+* Building application-layer protocols on top of TCP
+
+---
+
+## Acknowledgements
+
+This project was implemented while following ThePrimeagen's **"From TCP to HTTP"** course on Boot.dev. The implementation in this repository was written as a hands-on learning exercise to understand the underlying networking concepts and HTTP protocol.
